@@ -1,5 +1,5 @@
 /**
- * Galería de fotos · servidor en Google Apps Script (v26.2)
+ * Galería de fotos · servidor en Google Apps Script (v26.3)
  *
  * Trabaja en tu Google Drive con esta estructura:
  *   Mi unidad/Fotos/<Álbum>/<Álbum> AAAA-MM.zip      → todas las fotos de ese mes en un solo archivo
@@ -9,45 +9,30 @@
  *   Mi unidad/Fotos/<Álbum>/_papelera/               → lo que borrás desde la galería
  *   Mi unidad/Fotos/<Álbum>/videos/<video>.mp4       → los videos, sueltos (uno por archivo, se suben en pedazos)
  *
- * Uso con el enlace del script: Implementar → Aplicación web → Ejecutar como "Yo" · Acceso "Solo yo".
- *
- * Uso como app instalada (PWA) o con el HTML suelto: poné una CLAVE larga acá abajo y creá OTRA
- * implementación con acceso "Cualquier usuario". En la galería: ⚙ Ajustes → URL de esa implementación + clave.
- * Con CLAVE puesta, todo pedido (también desde el enlace) tiene que traer la clave correcta.
+ * Uso con la app (la que se instala desde GitHub Pages): poné una CLAVE larga acá abajo e implementá como
+ * Aplicación web · Ejecutar como "Yo" · Acceso "Cualquier usuario". En la app: ⚙ Ajustes → URL de la implementación + clave.
+ * Todo pedido tiene que traer la clave correcta. Si alguien abre la URL en el navegador, no ve nada.
+ * (Este proyecto ya no necesita el archivo "index": si lo tenés de versiones viejas, lo podés borrar.)
  */
 
 const CARPETA_RAIZ = 'Fotos';   // carpeta dentro de "Mi unidad"
-const CLAVE = '';               // vacío = solo desde el enlace "Solo yo". Para la app: una clave larga, ej. 'una-clave-larga-que-inventes-vos'
+const CLAVE = '';               // obligatoria para usar la app: una clave larga, ej. 'una-clave-larga-que-inventes-vos'
 
 const LIMITE_ZIP = 40 * 1024 * 1024;   // Apps Script no maneja bien archivos más grandes
 const FOTOS_API = 'https://photospicker.googleapis.com/v1';
 const ARCH_JSON = 'galeria.json';
 
-// Muestra la galería (archivo HTML "index" de este proyecto).
+// Abrir la URL en el navegador no muestra nada: la app habla con el script por doPost, con la clave.
 function doGet() {
-  const t = HtmlService.createTemplateFromFile('index');
-  t.urlScript = ScriptApp.getService().getUrl();
-  return t.evaluate()
-    .setTitle('Galería')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  return ContentService.createTextOutput('Acá no hay nada para ver.');
 }
 
-// Llamadas desde la galería abierta desde el enlace (google.script.run): ya entraste con tu cuenta.
-function api(req) {
-  try {
-    req = req || {};
-    if (CLAVE && req.clave !== CLAVE) return { ok: false, error: 'Clave incorrecta: escribila en ⚙ Ajustes' };
-    return manejar_(req);
-  }
-  catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
-}
-
-// Llamadas desde el HTML suelto (fetch): exigen CLAVE.
+// Llamadas de la app (fetch): exigen CLAVE.
 function doPost(e) {
   let r;
   try {
     const req = JSON.parse(e.postData.contents);
-    if (!CLAVE) r = { ok: false, error: 'Para usar el HTML suelto poné una CLAVE en Code.gs (o abrí la galería desde el enlace del script).' };
+    if (!CLAVE) r = { ok: false, error: 'Falta poner una CLAVE en Code.gs' };
     else if (req.clave !== CLAVE) r = { ok: false, error: 'Clave incorrecta' };
     else r = manejar_(req);
   } catch (err) { r = { ok: false, error: String((err && err.message) || err) }; }
