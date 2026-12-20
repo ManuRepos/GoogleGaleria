@@ -357,6 +357,19 @@
   #photoVideo[hidden] { display: none; }
   .story-vd { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 2.6rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.7); pointer-events: none; }
   .quitar-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+  /* 🧹 Limpiar: esquina verde = ya está en tu galería y en Drive; gris = en la galería, falta subir */
+  .ex-t .ex-resp { position: absolute; right: 0; top: 0; width: 26px; height: 26px; clip-path: polygon(0 0, 100% 0, 100% 100%); background: #6fbf8b; pointer-events: none; }
+  .ex-t .ex-resp::after { content: '✓'; position: absolute; right: 3px; top: 0; font-size: .62rem; font-weight: 800; color: #0e1511; }
+  .ex-t .ex-resp.app { background: #8a948e; }
+  .ex-t .ex-resp.app::after { content: '⬆'; }
+  .limpiando .ex-t.sel { outline-color: #e07a6f; }
+  .limpiando .ex-t.sel::after { content: '🗑'; background: #e07a6f; font-size: .8rem; }
+  .limpiando .ex-t.sel img { opacity: .55; }
+  .ex-leyenda { font-size: .78rem; color: var(--muted); padding: 0 0 6px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .ex-leyenda[hidden] { display: none; }
+  .ex-leyenda i { display: inline-block; width: 14px; height: 14px; clip-path: polygon(0 0, 100% 0, 100% 100%); background: #6fbf8b; vertical-align: -2px; margin-right: 4px; }
+  .ex-leyenda i.app { background: #8a948e; }
+  #exSiguiente.borrar { background: #b9544a; border-color: #b9544a; color: #fff; }
 </style>
 </head>
 <body>
@@ -459,6 +472,7 @@
           <button class="btn primary" id="exSiguiente" type="button" disabled>Elegí fotos</button>
         </div>
       </div>
+      <div class="ex-leyenda" id="exLeyenda" hidden><span><i></i>Ya está en tu galería (respaldada en Drive)</span><span><i class="app"></i>En tu galería, falta subir</span><button class="btn small" id="exRespaldadas" type="button">Marcar las respaldadas</button></div>
       <div class="ex-tipo" id="exTipo"><button type="button" data-t="fotos">📷 Fotos</button><button type="button" data-t="videos">🎬 Videos</button><button type="button" data-t="ambos">Todo</button></div>
       <div class="ex-cargando" id="exCargando" hidden><span class="gira">🌿</span><span id="exCargandoTxt">Cargando miniaturas…</span></div>
       <div id="exGrid" class="ex-grid"></div>
@@ -509,6 +523,7 @@
       <button class="accion" id="carpetasBtn" type="button" hidden><span class="ai">📁</span><span><b>Mis carpetas</b><small id="carpetasTxt">Elegís fotos de tus carpetas vinculadas</small></span></button>
       <button class="accion cel-flex" id="waBtn" type="button"><span class="ai">💬</span><span><b>Desde WhatsApp</b><small>Elegís las fechas y tocás las fotos que querés (recibidas y enviadas)</small></span></button>
       <button class="accion pc-flex" id="addFolderBtn" type="button"><span class="ai">🗂</span><span><b>Una carpeta entera</b><small>Todas las fotos de una carpeta de la PC</small></span></button>
+      <button class="accion" id="limpiarBtn" type="button"><span class="ai">🧹</span><span><b>Limpiar el celu</b><small>Ves tus fotos y videos de WhatsApp (o de la cámara), cuáles ya están respaldados, y borrás lo que quieras</small></span></button>
       <button class="accion" id="addNoteBtn" type="button"><span class="ai">📝</span><span><b>Nota</b><small>Algo que hiciste o viste, sin foto</small></span></button>
       <div class="hint android-tip">💡 Desde cualquier app (Google Fotos, WhatsApp, la Galería del celu): seleccioná las fotos → <b>Compartir</b> → <b>Galería Google</b>. Si una foto ya estaba, te avisa.</div>
       <button class="btn" id="addCerrar" type="button">Cancelar</button>
@@ -518,7 +533,7 @@
   <!-- Ajustes -->
   <div class="modal" id="settingsModal">
     <div class="modal-box ajustes">
-      <div class="ajustes-top"><h3>⚙ Ajustes</h3><span class="pill ver">v27.4</span><span class="pill" id="devicePill">—</span><button class="icon-btn" id="settingsCerrar" type="button" title="Cerrar">✕</button></div>
+      <div class="ajustes-top"><h3>⚙ Ajustes</h3><span class="pill ver">v28</span><span class="pill" id="devicePill">—</span><button class="icon-btn" id="settingsCerrar" type="button" title="Cerrar">✕</button></div>
 
       <div class="datos-card" id="datosCard">
         <div class="dc-cab"><span class="dc-tit">📶 Datos con tu Drive</span><span class="dc-vivo" id="datosVivo">● en reposo</span></div>
@@ -775,7 +790,7 @@
 
   <script>
   'use strict';
-  const VERSION = '27.4';
+  const VERSION = '28';
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, '0');
   const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -2876,9 +2891,20 @@
       .filter((x) => (tipo === 'videos' ? x.video : tipo === 'fotos' ? !x.video : true));
     return { l: usadas, entradas, problemas };
   }
+  let modoEx = 'agregar';   // 'agregar' o 'limpiar'
+  // ¿Este archivo ya está en la galería? Por nombre (y tamaño si se sabe): 'nube' = en Drive, 'app' = falta subir
+  function mapaRespaldo() {
+    const m = new Map();
+    for (const i of items) if (!i.borrado && i.archivo && (i.tipo === 'foto' || i.tipo === 'video')) {
+      const k = norm(i.archivo); const prev = m.get(k);
+      if (!prev || (i.enNube && !prev.enNube)) m.set(k, i);
+    }
+    return m;
+  }
   async function revisarCarpetas(rango = null, selPrev = null) {
     const c0 = await listarCarpetas();
     const tipo = tipoAgregar();
+    if (modoEx === 'limpiar') return revisarParaLimpiar(c0, rango, selPrev);
     if (!c0) { alert('Todavía no vinculaste ninguna carpeta.\n\n⚙ Ajustes → 📁 Carpetas vinculadas → Vincular una carpeta.'); return; }
     const l = c0.l, problemas = c0.problemas;
     const enEste = new Set(activos().filter((i) => i.archivo).map((i) => norm(i.archivo)));
@@ -2901,14 +2927,30 @@
     abrirExplorador(lista, `${l.map((c) => c.nombre).join(', ')} · ${txtRango}`, yaEnEste, rango, selPrev);
   }
   const claveEx = (x) => x.carpeta + '/' + x.e.name;
+  async function revisarParaLimpiar(c0, rango, selPrev) {
+    if (!c0) { alert('Todavía no vinculaste ninguna carpeta.\n\n⚙ Ajustes → 📁 Carpetas vinculadas → Vincular una carpeta (por ejemplo WhatsApp Images).'); return; }
+    const resp = mapaRespaldo(); const lista = [];
+    for (const x of c0.entradas) {
+      if (rango && (!x.orden || x.orden.slice(0, 7) < rango.desde || x.orden.slice(0, 7) > rango.hasta)) continue;
+      const it = resp.get(norm(x.e.name));
+      lista.push({ ...x, resp: it ? { estado: it.enNube ? 'nube' : 'app', album: (albumPorId(it.album) || {}).nombre || '', firma: it.firmaArchivo || '' } : null });
+    }
+    const txtRango = rango ? `${mesLindo(rango.desde)} – ${mesLindo(rango.hasta)}` : 'todas las fechas';
+    if (!lista.length && !ex) { if (!c0.problemas.length) aviso(`No hay nada en tus carpetas (${txtRango})`, '✅', 5000); return; }
+    lista.sort((a, b) => b.orden.localeCompare(a.orden) || b.e.name.localeCompare(a.e.name));
+    abrirExplorador(lista, `${c0.l.map((c) => c.nombre).join(', ')} · ${txtRango}`, 0, rango, selPrev);
+  }
   function abrirExplorador(lista, sub, yaEnEste, rango = null, selPrev = null) {
     cerrarExplorador(false);
     const caja = $('exploraModal').querySelector('.modal-box');
     ex = { lista, sel: new Set(), urls: new Map(), mostradas: 0, obs: null, masObs: null, rango, guardadas: new Map(selPrev || []) };
     lista.forEach((x, k) => { if (ex.guardadas.has(claveEx(x))) { ex.sel.add(k); ex.guardadas.delete(claveEx(x)); } });
     const nv = lista.filter((x) => x.video).length, nf = lista.length - nv;
-    $('exTitulo').textContent = `Elegí qué agregar a "${album().nombre}"`;
-    $('exSub').textContent = `${sub} · ${[nf ? nf + ' foto(s)' : '', nv ? nv + ' video(s)' : ''].filter(Boolean).join(' y ') || 'nada nuevo'}${yaEnEste ? ` · ${yaEnEste} ya están en el álbum (no se muestran)` : ''}`;
+    const limpiar = modoEx === 'limpiar';
+    caja.classList.toggle('limpiando', limpiar); $('exLeyenda').hidden = !limpiar;
+    $('exTitulo').textContent = limpiar ? '🧹 Limpiar el celu: tocá lo que querés borrar' : `Elegí qué agregar a "${album().nombre}"`;
+    const nr = lista.filter((x) => x.resp && x.resp.estado === 'nube').length;
+    $('exSub').textContent = `${sub} · ${[nf ? nf + ' foto(s)' : '', nv ? nv + ' video(s)' : ''].filter(Boolean).join(' y ') || 'nada nuevo'}${limpiar ? ` · ${nr} ya respaldada(s)` : yaEnEste ? ` · ${yaEnEste} ya están en el álbum (no se muestran)` : ''}`;
     aplicarTipoAgregar();
     $('exGrid').innerHTML = ''; pintarExSel();
     ex.cola = []; ex.cargando = 0; ex.hechas = 0; ex.nuevas = 0; ex.adelanto = 0;
@@ -3038,7 +3080,8 @@
         fila = document.createElement('div'); fila.className = 'ex-fila'; fila.dataset.mes = mes; $('exGrid').appendChild(fila);
       }
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ex-t' + (ex.sel.has(k) ? ' sel' : ''); b.dataset.k = k;
-      b.innerHTML = `<img alt="" /><span class="ex-f">${x.orden ? `${x.orden.slice(8, 10)}/${x.orden.slice(5, 7)}` : ''}</span>${x.otro ? `<span class="ex-ya">en ${esc(x.otro)}</span>` : ''}${x.video ? '<span class="ex-vd">▶</span>' : ''}`;
+      b.innerHTML = `<img alt="" /><span class="ex-f">${x.orden ? `${x.orden.slice(8, 10)}/${x.orden.slice(5, 7)}` : ''}</span>${x.otro ? `<span class="ex-ya">en ${esc(x.otro)}</span>` : ''}${x.video ? '<span class="ex-vd">▶</span>' : ''}${x.resp ? `<span class="ex-resp ${x.resp.estado}"></span>` : ''}`;
+      if (x.resp) b.title = x.resp.estado === 'nube' ? `Ya está en "${x.resp.album}" y en tu Drive` : `Está en "${x.resp.album}" pero todavía no se subió a Drive`;
       b.onclick = () => { if (!ex) return; if (ex.sel.has(k)) { ex.sel.delete(k); b.classList.remove('sel'); } else { ex.sel.add(k); b.classList.add('sel'); } pintarExSel(); };
       fila.appendChild(b); ex.obs.observe(b);
     }
@@ -3055,7 +3098,9 @@
   }
   function pintarExSel() {
     const n = ex ? ex.sel.size + ex.guardadas.size : 0;
-    $('exSiguiente').disabled = !n; $('exSiguiente').textContent = n ? `Siguiente (${n}) →` : 'Tocá para elegir';
+    const limpiar = modoEx === 'limpiar';
+    $('exSiguiente').classList.toggle('borrar', limpiar && n > 0);
+    $('exSiguiente').disabled = !n; $('exSiguiente').textContent = n ? (limpiar ? `🗑 Borrar del celu (${n})` : `Siguiente (${n}) →`) : limpiar ? 'Tocá lo que querés borrar' : 'Tocá para elegir';
   }
   function cerrarExplorador(cerrar = true) {
     if (ex) { ex.obs && ex.obs.disconnect(); ex.masObs && ex.masObs.disconnect(); ex.urls.forEach((u) => u && URL.revokeObjectURL(u)); }
@@ -3066,6 +3111,7 @@
   function exSeleccion() { const m = new Map(ex ? ex.guardadas : []); if (ex) ex.sel.forEach((k) => m.set(claveEx(ex.lista[k]), ex.lista[k])); return m; }
   async function exSiguiente() {
     if (!ex || !(ex.sel.size + ex.guardadas.size)) return;
+    if (modoEx === 'limpiar') return borrarDelCelu();
     const elegidas = [...exSeleccion().values()];
     $('exSiguiente').disabled = true; $('exSiguiente').textContent = 'Abriendo…';
     const files = [];
@@ -3073,12 +3119,50 @@
     cerrarExplorador(true);
     await prepararRevisionArchivos(files);
   }
+  // 🧹 Borra del celu lo elegido. Definitivo (Android no tiene papelera para esto): pide permiso y confirma dos veces si hay algo sin respaldo.
+  async function borrarDelCelu() {
+    const elegidas = [...exSeleccion().values()];
+    const carpetas = new Map(); for (const c of (carpetasMem.length ? carpetasMem : await carpetasGuardadas())) carpetas.set(c.nombre, c);
+    // 1) permiso para modificar (tiene que ser enseguida del toque)
+    const usadas = [...new Set(elegidas.map((x) => x.carpeta))];
+    for (const n of usadas) {
+      const c = carpetas.get(n); let p = 'denied';
+      try { p = await c.h.queryPermission({ mode: 'readwrite' }); if (p !== 'granted') p = await c.h.requestPermission({ mode: 'readwrite' }); } catch {}
+      if (p !== 'granted') { alert(`Android no dio permiso para borrar en "${n}".\n\nNo se borró nada.`); return; }
+    }
+    // 2) cuánto pesa y qué está de verdad respaldado (mismo nombre y mismo tamaño que el original)
+    let peso = 0; const sinResp = [];
+    for (const x of elegidas) {
+      let f = null; try { f = await x.e.getFile(); peso += f.size; } catch {}
+      const ok = x.resp && x.resp.estado === 'nube' && (!x.resp.firma || !f || x.resp.firma === `n:${norm(x.e.name)}|${f.size}`);
+      if (!ok) sinResp.push(x);
+    }
+    const resp = elegidas.length - sinResp.length;
+    if (!confirm(`🗑 ¿Borrar ${elegidas.length} archivo(s) del celu? (${fmtMB(peso)})\n\n✅ ${resp} ya están en tu galería y en Drive.${sinResp.length ? `\n⚠ ${sinResp.length} NO están en tu galería.` : ''}\n\nSe borran de verdad: no van a ninguna papelera.`)) return;
+    if (sinResp.length && !confirm(`⚠ Ojo: ${sinResp.length} de los que elegiste no tienen copia en tu galería.\n\nSi los borrás, se pierden para siempre. ¿Seguro?`)) return;
+    // 3) borrar
+    let hechas = 0; const fallaron = [];
+    aviso(`🧹 Borrando 0 de ${elegidas.length}…`, 'gira');
+    for (const x of elegidas) {
+      try { await carpetas.get(x.carpeta).h.removeEntry(x.e.name); hechas++; } catch (e) { fallaron.push(`${x.e.name}: ${e.message}`); }
+      if (hechas % 20 === 0) aviso(`🧹 Borrando ${hechas} de ${elegidas.length}…`, 'gira');
+      try { if (cacheMinis) await cacheMinis.delete(`/mini/${encodeURIComponent(x.carpeta)}/${encodeURIComponent(x.e.name)}`); } catch {}
+    }
+    usadas.forEach((n) => cachePorCarpeta.delete(n));
+    addLog('LIMPIAR', `${hechas} archivo(s) borrados del celu (${fmtMB(peso)})`);
+    const rango = ex && ex.rango;
+    cerrarExplorador(false);
+    if (fallaron.length) { avisoFuera(); alert(`Se borraron ${hechas}. No se pudieron borrar ${fallaron.length}:\n\n${fallaron.slice(0, 6).join('\n')}`); }
+    else aviso(`🧹 Listo: ${hechas} borrado(s), liberaste ${fmtMB(peso)}`, '✅', 5000);
+    await revisarCarpetas(rango);   // queda abierta la limpieza, sin lo que borraste
+    if (!ex) cerrarModal('exploraModal');
+  }
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const mesLindo = (am) => { const [a, m] = am.split('-'); return `${MESES[+m - 1]} ${a}`; };
   function elegirFechas() {
     const hoy = new Date(); const am = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const tipo = tipoAgregar(); aplicarTipoAgregar();
-    $('fechasQue').textContent = tipo === 'videos' ? 'videos' : tipo === 'ambos' ? 'fotos y videos' : 'fotos';
+    $('fechasQue').textContent = (tipo === 'videos' ? 'videos' : tipo === 'ambos' ? 'fotos y videos' : 'fotos') + (modoEx === 'limpiar' ? ' para limpiar' : '');
     $('fechasBuscar').textContent = `🔎 Buscar ${$('fechasQue').textContent}`;
     carpetasPara(tipo).then((l) => { $('fechasCarpeta').textContent = l.map((c) => c.nombre).join(', ') || 'tus carpetas'; });
     $('fechaDesde').value = config.fechaDesde || `${hoy.getFullYear() - 1}-01`; $('fechaHasta').value = config.fechaHasta || am(hoy);
@@ -3963,7 +4047,22 @@
     $('addCerrar').onclick = () => cerrarModal('addModal');
     $('addModal').onclick = (e) => { if (e.target === $('addModal')) cerrarModal('addModal'); };
     $('carpetaVincular').onclick = vincularCarpeta;
-    $('carpetasBtn').onclick = elegirFechas;
+    $('carpetasBtn').onclick = () => { modoEx = 'agregar'; elegirFechas(); };
+    $('limpiarBtn').onclick = async () => {
+      modoEx = 'limpiar';
+      if (carpetasMem.length || (await carpetasGuardadas()).length) { elegirFechas(); return; }
+      if (!puedeCarpetas()) { alert('El Chrome de este dispositivo no deja usar carpetas, así que no puede limpiar.'); return; }
+      if (!confirm('Primero elegí la carpeta a limpiar (una sola vez), por ejemplo:\n\nAndroid → media → com.whatsapp → WhatsApp → Media → WhatsApp Images → "Usar esta carpeta"')) return;
+      if (await vincularCarpeta()) elegirFechas();
+    };
+    $('exRespaldadas').onclick = () => {
+      if (!ex) return;
+      const ks = ex.lista.map((x, k) => (x.resp && x.resp.estado === 'nube' ? k : -1)).filter((k) => k >= 0);
+      const todas = ks.length && ks.every((k) => ex.sel.has(k));
+      ks.forEach((k) => { if (todas) ex.sel.delete(k); else ex.sel.add(k); });
+      $('exGrid').querySelectorAll('.ex-t').forEach((b) => b.classList.toggle('sel', ex.sel.has(+b.dataset.k)));
+      pintarExSel(); aviso(todas ? 'Desmarcadas' : `${ks.length} respaldada(s) marcadas para borrar`, '🧹', 2500);
+    };
     $('fechasCancelar').onclick = () => cerrarModal('fechasModal');
     $('exCancelar').onclick = () => { const n = ex ? ex.sel.size + ex.guardadas.size : 0; if (n && !confirm(`¿Salir sin agregar las ${n} que elegiste?`)) return; cerrarExplorador(true); };
     $('exTipo').querySelectorAll('button').forEach((b) => { b.onclick = () => {
@@ -3984,12 +4083,13 @@
       cerrarModal('fechasModal'); revisarCarpetas({ desde: d, hasta: h });
     };
     $('waBtn').onclick = async () => {
+      modoEx = 'agregar';
       if (carpetasMem.length) { elegirFechas(); return; }
       if (!puedeCarpetas()) { alert('El Chrome de este celu no deja vincular carpetas.\n\nPara traer fotos de WhatsApp: en WhatsApp abrí el chat → tocá el nombre arriba → "Archivos, enlaces y documentos" → marcá las fotos → Compartir → Galería Google.'); return; }
       if (!confirm('Primero elegí la carpeta de WhatsApp (una sola vez):\n\nAndroid → media → com.whatsapp → WhatsApp → Media → WhatsApp Images → "Usar esta carpeta"\n\nDespués, cada vez que toques este botón, te muestra solo las fotos nuevas.')) return;
       if (await vincularCarpeta()) elegirFechas();
     };
-    ['addPhotosBtn', 'gfotosBtn', 'addFolderBtn', 'addNoteBtn', 'waBtn', 'carpetasBtn'].forEach((id) => $(id).addEventListener('click', () => cerrarModal('addModal')));
+    ['addPhotosBtn', 'gfotosBtn', 'addFolderBtn', 'addNoteBtn', 'waBtn', 'carpetasBtn', 'limpiarBtn'].forEach((id) => $(id).addEventListener('click', () => cerrarModal('addModal')));
     $('albumSel').onchange = async () => {
       await cambiarAlbum($('albumSel').value);
     };
