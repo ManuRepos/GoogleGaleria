@@ -1,0 +1,129 @@
+GALERÍA v19 · GUÍA DE INSTALACIÓN (una sola vez, unos 10 minutos)
+=====================================================================
+
+Qué vas a tener al final
+------------------------
+Un enlace propio que abrís en la PC y en el celu. Entrás con tu cuenta de Google y todo
+se guarda en tu Drive, en:
+
+    Mi unidad / Fotos / Plantas / Plantas 2026-12.zip   (todas las fotos de diciembre en un archivo)
+    Mi unidad / Fotos / Plantas / Plantas 2027-01.zip   (las de enero… uno por mes)
+    Mi unidad / Fotos / Plantas / galeria.json          (registros, notas, fechas)
+    Mi unidad / Fotos / Plantas / _miniaturas /         (vistas previas, un archivo por mes)
+    Mi unidad / Fotos / Plantas / _papelera /           (lo que borrás desde la galería)
+
+Si un mes pasa de ~40 MB (límite de Google Apps Script) sigue en "Plantas 2026-12 (2).zip".
+En "Alta calidad" entran unas 30 fotos por archivo; en "Original", unas 12.
+
+Lo que cargás en el celu aparece en la PC y al revés. Si limpiás Chrome no se pierde nada.
+
+
+PASO 1 · Crear el proyecto
+--------------------------
+1. Entrá a https://script.google.com con tu cuenta y tocá "Nuevo proyecto".
+2. Arriba a la izquierda, cambiale el nombre (ej. "Galería").
+
+PASO 2 · Pegar los 3 archivos
+-----------------------------
+1. Code.gs: borrá lo que hay en "Código.gs" y pegá todo el contenido de Code.gs.
+2. index: tocá "+" (al lado de Archivos) → HTML → nombre: index  (en minúscula, sin .html)
+   Borrá lo que trae y pegá TODO el contenido de galeria-v19.html.
+3. appsscript.json: ⚙ Configuración del proyecto (engranaje a la izquierda) →
+   tildá "Mostrar el archivo de manifiesto appsscript.json en el editor".
+   Volvé al editor, abrí appsscript.json y reemplazalo por el que te pasé.
+4. Guardá (ícono de disquete o Ctrl+S).
+
+PASO 3 · Publicarlo
+-------------------
+1. Arriba a la derecha: Implementar → Nueva implementación.
+2. En el engranaje de "Seleccionar tipo" elegí "Aplicación web".
+3. Ejecutar como: Yo (tu cuenta) · Quién tiene acceso: Solo yo.
+4. Implementar. Google te pide permisos:
+   - "Autorizar acceso" → elegí tu cuenta.
+   - Va a decir "Google no verificó esta app": es normal en un script propio.
+     Tocá "Configuración avanzada" → "Ir a Galería (no seguro)" → Permitir.
+5. Copiá la "URL de la aplicación web" (termina en /exec). ESE es tu enlace.
+
+PASO 4 · Usarlo
+---------------
+- PC: abrí el enlace en Chrome y guardalo en favoritos.
+- Celu: abrí el enlace en Chrome → menú ⋮ → "Agregar a la pantalla principal".
+- La primera vez te pregunta PC o Android. Arriba tiene que decir
+  "☁ Conectado a tu Google Drive · Mi unidad/Fotos/Plantas".
+- Las 9 fotos que cargaste en las versiones anteriores quedaron dentro de Chrome de la PC.
+  Lo más simple: en el enlace tocá "+ Fotos" y volvé a elegir el mismo .zip de Google Fotos.
+  (Si les habías escrito notas: abrí una vez galeria-v19.html suelto en esa PC, ⚙ Ajustes →
+  "💾 Descargar álbum (.zip)", y en el enlace ⚙ Ajustes → "📂 Abrir álbum (.zip)".)
+
+ACTUALIZAR DE LA v17 A LA v18 (tu caso)
+---------------------------------------
+1. En el editor: reemplazá TODO el contenido de "Código.gs" por el Code.gs nuevo,
+   y TODO el contenido de "index" por galeria-v19.html. Ctrl+S.
+2. Implementar → Gestionar implementaciones → ✏ → Versión: "Nueva versión" → Implementar.
+3. Abrí el enlace: las fotos que quedaron sueltas en Fotos/Plantas se meten solas en
+   "Plantas 2026-12.zip" (y sus miniaturas en _miniaturas/2026-12.json).
+
+Cuando actualice la galería
+---------------------------
+Reemplazás el contenido de "index" (y de Code.gs si cambia), guardás, y:
+Implementar → Gestionar implementaciones → lápiz ✏ → Versión: "Nueva versión" → Implementar.
+El enlace sigue siendo el mismo.
+
+
+USO DIARIO
+==========
+- + Fotos: elegís fotos de la galería del celu o archivos/.zip en la PC. Te muestra cuáles
+  son nuevas y cuáles ya estaban (también las que subiste desde el otro dispositivo).
+  Elegís la calidad del lote (foto típica de 4 MB del celu):
+    Original (igual) · Alta (~1,5 MB, se ve igual) · Media (~700 KB, 2560 px)
+    Baja (~250 KB, 1600 px, como WhatsApp) · Extrema (~100 KB, 1024 px).
+  ⚙ Ajustes → "🗜 Recomprimir álbum" achica las que ya subiste.
+  Se suben solas al .zip del mes en Drive.
+- 📷 Google Fotos (PC): necesita el PASO EXTRA de abajo. Mientras tanto, en Google Fotos
+  seleccionás, Shift+D descarga un .zip y lo arrastrás a la galería.
+- Tocás una foto: ves fecha, plantas y nota.
+  ⬇ Descargar · 📤 Compartir (WhatsApp, Gmail…) · 🖨 Imprimir · ✏ Editar ·
+  📷 Poner en Google Fotos (celu: menú Compartir → "Fotos"; PC: la descarga y abre Google Fotos
+  para que la arrastres).
+- ✨ Contexto Gemini: copia el historial para pegarlo en Gemini; abajo podés guardar lo que
+  te respondió.
+- ⚙ Ajustes → 💾 Descargar álbum (.zip): un solo archivo con todas las fotos originales y
+  las notas, para guardar o compartir. Quien lo reciba abre galeria-v19.html (el archivo
+  suelto) y toca "📂 Abrir álbum (.zip)": no necesita tu Drive.
+  Los "Plantas AAAA-MM.zip" de tu Drive también los podés bajar y abrir con cualquier
+  descompresor: adentro están las fotos tal cual.
+  También sirve bajar la carpeta Fotos/Plantas desde drive.google.com (Drive la comprime sola).
+- Nuevo álbum (Vacaciones, Trabajo…): ⚙ Ajustes → + Nuevo álbum. Crea Fotos/<nombre> en Drive.
+
+
+PASO EXTRA (opcional) · Elegir fotos directo desde Google Fotos en la PC
+=======================================================================
+Google solo permite esto con un proyecto de Google Cloud propio:
+1. https://console.cloud.google.com → crear proyecto (ej. "galeria").
+2. "APIs y servicios" → Biblioteca → buscá "Google Photos Picker API" → Habilitar.
+3. "Pantalla de consentimiento de OAuth" → Externo → completá nombre y tu mail →
+   en "Usuarios de prueba" agregá tu propio mail.
+4. Copiá el "Número del proyecto" (Configuración del proyecto en Cloud).
+5. En script.google.com → ⚙ Configuración del proyecto → Proyecto de Google Cloud →
+   Cambiar proyecto → pegá el número.
+6. Implementar → Gestionar implementaciones → ✏ → Nueva versión → Implementar.
+   La primera vez que toques 📷 Google Fotos te pide permiso: Permitir.
+
+
+APP EN EL CELU
+==============
+Ver "Guia app Android.txt" (instalarla con ícono propio y "Compartir → Galería").
+Si ponés una CLAVE en Code.gs, el enlace de siempre te la pide una vez en ⚙ Ajustes.
+
+
+SI ALGO FALLA
+=============
+- "No encontré … en tu Drive": la foto se movió o borró a mano en Drive.
+- Las versiones viejas de galeria.json quedan en la papelera de Drive 30 días
+  (sirven para volver atrás si algo sale mal).
+- Fotos muy pesadas (más de unos 30 MB cada una) pueden no subir por el enlace del script.
+- Si ⬇ Descargar no hace nada dentro del enlace, usá el archivo galeria-v19.html suelto
+  para descargar, o bajá el .zip del mes desde drive.google.com.
+- Cada vez que se agrega una foto, Google rearma el .zip del mes y el anterior queda en la
+  papelera de Drive 30 días (ocupa espacio). Para que se borre directo: en el editor del
+  script, "Servicios" (+) → "Drive API" → Agregar, y publicá una nueva versión.

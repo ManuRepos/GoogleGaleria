@@ -1,0 +1,73 @@
+GALERÍA v19 · INSTALARLA COMO APP EN ANDROID (una sola vez, unos 15 minutos)
+=============================================================================
+
+Por qué hace falta esto
+-----------------------
+El enlace del Apps Script no se puede instalar como app: Google lo muestra dentro de un marco.
+Para que sea una app de verdad (ícono propio, pantalla completa, abre sin señal y aparece en
+"Compartir" de Google Fotos) la página tiene que estar en una dirección propia. Usamos GitHub
+Pages, que es gratis. Tus fotos y notas siguen en TU Google Drive: GitHub solo guarda la página.
+
+
+PARTE 1 · Clave y segunda implementación del script
+---------------------------------------------------
+1. En script.google.com → tu proyecto "Galeria":
+   - Código.gs: reemplazá todo por el Code.gs nuevo.
+   - En la línea  const CLAVE = '';  poné una clave larga tuya entre las comillas, por ejemplo:
+         const CLAVE = 'una-clave-larga-que-inventes-vos';
+     (inventá la tuya; no la compartas).
+   - index: reemplazá todo por galeria-v19.html.  Ctrl+S.
+2. Implementar → Gestionar implementaciones → ✏ → Nueva versión → Implementar
+   (esto actualiza tu enlace de siempre, el "Solo yo").
+3. Implementar → NUEVA implementación → Aplicación web:
+      Ejecutar como: Yo   ·   Quién tiene acceso: Cualquier usuario
+   Implementar y copiá esa URL (/exec). Es OTRA URL distinta de la de siempre: es la que usa la app.
+   (Es segura porque sin la CLAVE no hace nada.)
+4. Abrí tu enlace de siempre: ahora te pide la clave una vez (⚙ Ajustes → Clave → Guardar).
+
+
+PARTE 2 · Publicar la app en GitHub Pages
+------------------------------------------
+1. Entrá a https://github.com y creá una cuenta (gratis) si no tenés.
+2. Arriba a la derecha "+" → New repository:
+      Repository name: galeria   ·   Public   ·   Create repository
+3. En el repositorio nuevo: "uploading an existing file" (o Add file → Upload files).
+   Descomprimí galeria-app.zip y arrastrá los archivos de adentro:
+      index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-512-maskable.png
+   (y el LEEME.txt si querés). → Commit changes.
+4. Settings (del repositorio) → Pages → "Build and deployment":
+      Source: Deploy from a branch   ·   Branch: main  /(root)   → Save
+5. Esperá 1-2 minutos y recargá esa página: arriba aparece
+      "Your site is live at https://TU-USUARIO.github.io/galeria/"
+   Esa es la dirección de tu app.
+
+Nota: el código de la página queda público en GitHub (no tiene nada tuyo). Tus fotos, notas,
+la URL del script y la clave NO están ahí: se escriben en cada dispositivo y quedan en él.
+
+
+PARTE 3 · Instalarla en el celu
+-------------------------------
+1. En Chrome del celu abrí  https://TU-USUARIO.github.io/galeria/
+2. Elegí 📱 Android.
+3. ⚙ Ajustes → pegá la URL de la PARTE 1 paso 3 y la CLAVE → "Guardar y probar conexión".
+   Arriba tiene que decir "☁ Conectado a tu Google Drive · Mi unidad/Fotos/Plantas".
+4. Menú ⋮ de Chrome → "Instalar app" (o "Agregar a la pantalla principal" → Instalar).
+   Queda el ícono de la hoja en tu pantalla, como cualquier app.
+
+En la PC podés hacer lo mismo con Chrome: abrís la dirección y en la barra de direcciones aparece
+el ícono de "Instalar". Queda como programa con su propia ventana.
+
+
+QUÉ GANÁS CON LA APP
+--------------------
+- Ícono propio, pantalla completa, sin la barra de Chrome.
+- Abre aunque no tengas señal (ves lo que ya estaba; sincroniza cuando vuelve la conexión).
+- En Google Fotos (o la Galería del celu): seleccionás fotos → Compartir → "Galería"
+  → se abre la app con la pantalla de revisión, detecta repetidas, y elegís calidad.
+- 📤 Compartir y 📷 Poner en Google Fotos funcionan directo (menú de Android).
+
+
+ACTUALIZAR LA APP MÁS ADELANTE
+------------------------------
+En GitHub: abrís index.html → ícono del lápiz (o Add file → Upload files y subís el nuevo
+index.html) → Commit. La app se actualiza sola la próxima vez que la abras con señal.

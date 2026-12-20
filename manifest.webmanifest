@@ -1,0 +1,52 @@
+{
+  "name": "Galería Google",
+  "short_name": "Galería Google",
+  "description": "Registro de fotos por álbum, con notas y contexto para Gemini. Guardado en tu Google Drive.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1512",
+  "theme_color": "#0f1512",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./compartir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "titulo",
+      "text": "texto",
+      "files": [
+        {
+          "name": "fotos",
+          "accept": [
+            "image/*",
+            "video/*",
+            ".zip",
+            "application/zip"
+          ]
+        }
+      ]
+    }
+  }
+}
