@@ -1,6 +1,6 @@
 // Galería · service worker: permite instalarla como app, abrirla sin conexión
 // y recibir fotos desde "Compartir → Galería" en Android.
-const VERSION = 'galeria-v28.1';
+const VERSION = 'galeria-v28.3';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
