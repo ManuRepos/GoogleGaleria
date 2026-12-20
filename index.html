@@ -533,7 +533,7 @@
   <!-- Ajustes -->
   <div class="modal" id="settingsModal">
     <div class="modal-box ajustes">
-      <div class="ajustes-top"><h3>⚙ Ajustes</h3><span class="pill ver">v28</span><span class="pill" id="devicePill">—</span><button class="icon-btn" id="settingsCerrar" type="button" title="Cerrar">✕</button></div>
+      <div class="ajustes-top"><h3>⚙ Ajustes</h3><span class="pill ver">v28.1</span><span class="pill" id="devicePill">—</span><button class="icon-btn" id="settingsCerrar" type="button" title="Cerrar">✕</button></div>
 
       <div class="datos-card" id="datosCard">
         <div class="dc-cab"><span class="dc-tit">📶 Datos con tu Drive</span><span class="dc-vivo" id="datosVivo">● en reposo</span></div>
@@ -790,7 +790,7 @@
 
   <script>
   'use strict';
-  const VERSION = '28';
+  const VERSION = '28.1';
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, '0');
   const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -3100,7 +3100,7 @@
     const n = ex ? ex.sel.size + ex.guardadas.size : 0;
     const limpiar = modoEx === 'limpiar';
     $('exSiguiente').classList.toggle('borrar', limpiar && n > 0);
-    $('exSiguiente').disabled = !n; $('exSiguiente').textContent = n ? (limpiar ? `🗑 Borrar del celu (${n})` : `Siguiente (${n}) →`) : limpiar ? 'Tocá lo que querés borrar' : 'Tocá para elegir';
+    $('exSiguiente').disabled = !n; $('exSiguiente').textContent = n ? (limpiar ? (ex && ex.pidiendoPermiso ? '🔓 Dar permiso para borrar' : `🗑 Borrar del celu (${n})`) : `Siguiente (${n}) →`) : limpiar ? 'Tocá lo que querés borrar' : 'Tocá para elegir';
   }
   function cerrarExplorador(cerrar = true) {
     if (ex) { ex.obs && ex.obs.disconnect(); ex.masObs && ex.masObs.disconnect(); ex.urls.forEach((u) => u && URL.revokeObjectURL(u)); }
@@ -3123,13 +3123,21 @@
   async function borrarDelCelu() {
     const elegidas = [...exSeleccion().values()];
     const carpetas = new Map(); for (const c of (carpetasMem.length ? carpetasMem : await carpetasGuardadas())) carpetas.set(c.nombre, c);
-    // 1) permiso para modificar (tiene que ser enseguida del toque)
+    // 1) permiso para modificar la carpeta. Chrome lo pregunta con su propio cartel ("¿Querés guardar los cambios de…?"),
+    //    así que primero se explica y el pedido sale con el toque siguiente.
     const usadas = [...new Set(elegidas.map((x) => x.carpeta))];
-    for (const n of usadas) {
-      const c = carpetas.get(n); let p = 'denied';
-      try { p = await c.h.queryPermission({ mode: 'readwrite' }); if (p !== 'granted') p = await c.h.requestPermission({ mode: 'readwrite' }); } catch {}
-      if (p !== 'granted') { alert(`Android no dio permiso para borrar en "${n}".\n\nNo se borró nada.`); return; }
+    const sinPermiso = [];
+    for (const n of usadas) { let p = 'prompt'; try { p = await carpetas.get(n).h.queryPermission({ mode: 'readwrite' }); } catch {} if (p !== 'granted') sinPermiso.push(n); }
+    if (sinPermiso.length && !ex.pidiendoPermiso) {
+      ex.pidiendoPermiso = true; pintarExSel();
+      alert(`🔓 Para borrar, Android necesita tu permiso sobre "${sinPermiso.join('", "')}".\n\nAl tocar "Dar permiso" te va a aparecer un cartel de Chrome que dice "¿Querés guardar los cambios de ${sinPermiso[0]}?". Es ese permiso (el nombre es confuso): tocá "Guardar cambios".\n\nTodavía no se borra nada: después te pregunto.`);
+      return;
     }
+    for (const n of sinPermiso) {
+      let p = 'denied'; try { p = await carpetas.get(n).h.requestPermission({ mode: 'readwrite' }); } catch {}
+      if (p !== 'granted') { ex.pidiendoPermiso = false; pintarExSel(); alert(`Sin el permiso no se puede borrar en "${n}".\n\nNo se borró nada.`); return; }
+    }
+    ex.pidiendoPermiso = false; pintarExSel();
     // 2) cuánto pesa y qué está de verdad respaldado (mismo nombre y mismo tamaño que el original)
     let peso = 0; const sinResp = [];
     for (const x of elegidas) {
