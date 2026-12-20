@@ -518,7 +518,7 @@
   <!-- Ajustes -->
   <div class="modal" id="settingsModal">
     <div class="modal-box ajustes">
-      <div class="ajustes-top"><h3>⚙ Ajustes</h3><span class="pill ver">v27.3</span><span class="pill" id="devicePill">—</span><button class="icon-btn" id="settingsCerrar" type="button" title="Cerrar">✕</button></div>
+      <div class="ajustes-top"><h3>⚙ Ajustes</h3><span class="pill ver">v27.4</span><span class="pill" id="devicePill">—</span><button class="icon-btn" id="settingsCerrar" type="button" title="Cerrar">✕</button></div>
 
       <div class="datos-card" id="datosCard">
         <div class="dc-cab"><span class="dc-tit">📶 Datos con tu Drive</span><span class="dc-vivo" id="datosVivo">● en reposo</span></div>
@@ -656,7 +656,7 @@
         <img id="photoImg" alt="" />
         <video id="photoVideo" controls playsinline preload="metadata" hidden></video>
         <div class="note-card" id="visorNota" hidden></div>
-        <div class="cargando" id="visorCargando" hidden><div class="anillo"><span>🌿</span></div><div class="cargando-t">Abriendo foto…</div></div>
+        <div class="cargando" id="visorCargando" hidden><div class="anillo"><span>🌿</span></div><div class="cargando-t" id="visorCargandoTxt">Abriendo foto…</div></div>
         <button class="visor-nav" id="visorPrev" type="button">◀</button>
         <button class="visor-nav" id="visorNext" type="button">▶</button>
       </div>
@@ -775,7 +775,7 @@
 
   <script>
   'use strict';
-  const VERSION = '27.3';
+  const VERSION = '27.4';
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, '0');
   const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -2081,6 +2081,7 @@
     const img = $('photoImg'); const vid = $('photoVideo');
     vid.pause(); vid.removeAttribute('src'); vid.load(); vid.hidden = true;
     $('visorImprimir').disabled = !it.thumb || esVideoIt(it);
+    $('visorCargandoTxt').textContent = esVideoIt(it) ? 'Abriendo video…' : 'Abriendo foto…';
     if (esVideoIt(it)) return mostrarVideoVisor(it, token);
     if (!it.thumb) {
       img.hidden = true; $('visorNota').hidden = false;
@@ -2116,7 +2117,7 @@
     const base = `${visorPos + 1} / ${visorLista.length} · 🎬 ${fmtDur(it.duracion)} · ${it.archivo || ''}`;
     $('photoTitle').textContent = base; $('visorCargando').hidden = false;
     try {
-      const o = await obtenerVideo(it, (p) => { if (token === visorToken) $('photoTitle').textContent = `${base} · bajando de Drive ${Math.round(p * 100)}%`; }, () => token === visorToken);
+      const o = await obtenerVideo(it, (p) => { if (token === visorToken) { $('photoTitle').textContent = `${base} · bajando de Drive ${Math.round(p * 100)}%`; $('visorCargandoTxt').textContent = `Bajando video… ${Math.round(p * 100)}%`; } }, () => token === visorToken);
       if (token !== visorToken) return;
       $('visorCargando').hidden = true;
       if (!o) { img.classList.remove('borroso'); $('photoTitle').textContent = `${base} · ${it.enNube ? 'conectá Drive para verlo' : 'no está el video'}`; return; }
